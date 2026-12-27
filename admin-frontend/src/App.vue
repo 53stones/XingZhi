@@ -6,7 +6,6 @@
         <div class="brand-mark">行</div>
         <div>
           <strong>行智后台</strong>
-          <span>Outdoor Safety Console</span>
         </div>
       </div>
       <nav>
@@ -25,15 +24,15 @@
       <header class="topbar">
         <div>
           <h1>{{ currentTitle }}</h1>
-          <p>管理用户、求助事件、响应记录与系统运行状态</p>
         </div>
-        <div class="status-pill">后端 /admin API</div>
+        <div class="status-pill">admin</div>
       </header>
       <DashboardView v-if="route === 'dashboard'" />
       <UsersView v-else-if="route === 'users'" />
       <HelpEventsView v-else-if="route === 'helpEvents'" />
       <HelpResponsesView v-else-if="route === 'responses'" />
       <NotifyRecordsView v-else-if="route === 'notifies'" />
+      <KnowledgeView v-else-if="route === 'knowledge'" />
       <AdminsView v-else-if="route === 'admins'" />
     </main>
   </div>
@@ -47,6 +46,7 @@ import UsersView from './views/UsersView.vue'
 import HelpEventsView from './views/HelpEventsView.vue'
 import HelpResponsesView from './views/HelpResponsesView.vue'
 import NotifyRecordsView from './views/NotifyRecordsView.vue'
+import KnowledgeView from './views/KnowledgeView.vue'
 import AdminsView from './views/AdminsView.vue'
 import { clearSession, getAdmin, getToken } from './api/request'
 
@@ -56,6 +56,7 @@ const menus = [
   { key: 'helpEvents', label: '求助事件', icon: '!' },
   { key: 'responses', label: '响应记录', icon: '↗' },
   { key: 'notifies', label: '通知记录', icon: '✉' },
+  { key: 'knowledge', label: '知识库', icon: '▤' },
   { key: 'admins', label: '管理员', icon: '◎' }
 ]
 

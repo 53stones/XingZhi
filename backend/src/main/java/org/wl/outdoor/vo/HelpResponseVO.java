@@ -30,4 +30,6 @@ public class HelpResponseVO {
     private String responseStatusName;
 
     private LocalDateTime responseTime;
+
+    private Long conversationId;
 }

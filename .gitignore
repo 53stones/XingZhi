@@ -96,3 +96,6 @@ web/.dart_tool/
 *.tmp
 *.temp
 *.bak
+
+deploy/milvus/volumes/
+uploads/

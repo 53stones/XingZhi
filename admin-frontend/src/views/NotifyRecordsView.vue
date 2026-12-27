@@ -1,7 +1,7 @@
 <template>
   <DataTable
     title="通知记录"
-    subtitle="跟踪附近求助通知触达、振动提醒和接收状态"
+    subtitle=""
     :columns="columns"
     :rows="rows"
     :total="total"

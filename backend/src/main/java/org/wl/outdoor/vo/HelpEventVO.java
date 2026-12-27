@@ -15,6 +15,8 @@ public class HelpEventVO {
 
     private String helpType;
 
+    private String description;
+
     private Integer emergencyLevel;
 
     private String emergencyLevelName;
@@ -24,6 +26,8 @@ public class HelpEventVO {
     private Long requesterId;
 
     private String requesterName;
+
+    private String requesterAvatar;
 
     private Long responderId;
 
@@ -36,6 +40,8 @@ public class HelpEventVO {
     private BigDecimal latitude;
 
     private BigDecimal longitude;
+
+    private Double distanceKm;
 
     private LocalDateTime createTime;
 }

@@ -1,10 +1,12 @@
 package org.wl.outdoor.serviceImpl;
 
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 import org.wl.outdoor.dto.AppUserProfileUpdateDTO;
 import org.wl.outdoor.entity.AppUser;
 import org.wl.outdoor.mapper.AppUserMapper;
 import org.wl.outdoor.service.AppClientUserService;
+import org.wl.outdoor.service.MediaStorageService;
 import org.wl.outdoor.vo.AppUserDetailVO;
 
 import java.time.LocalDateTime;
@@ -12,9 +14,11 @@ import java.time.LocalDateTime;
 @Service
 public class AppClientUserServiceImpl implements AppClientUserService {
     private final AppUserMapper appUserMapper;
+    private final MediaStorageService mediaStorageService;
 
-    public AppClientUserServiceImpl(AppUserMapper appUserMapper) {
+    public AppClientUserServiceImpl(AppUserMapper appUserMapper, MediaStorageService mediaStorageService) {
         this.appUserMapper = appUserMapper;
+        this.mediaStorageService = mediaStorageService;
     }
 
     @Override
@@ -25,11 +29,35 @@ public class AppClientUserServiceImpl implements AppClientUserService {
     @Override
     public AppUserDetailVO updateProfile(Long userId, AppUserProfileUpdateDTO dto) {
         AppUser user = requireUser(userId);
-        user.setNickname(dto.getNickname());
-        user.setPhone(dto.getPhone());
-        user.setAvatar(dto.getAvatar());
+        if (dto == null) {
+            return toVO(user);
+        }
+        // 仅更新传入的字段，避免只改头像/昵称时把其他资料清空
+        if (dto.getNickname() != null) {
+            user.setNickname(dto.getNickname());
+        }
+        if (dto.getPhone() != null) {
+            user.setPhone(dto.getPhone());
+        }
+        if (dto.getAvatar() != null) {
+            user.setAvatar(dto.getAvatar());
+        }
         user.setUpdateTime(LocalDateTime.now());
         appUserMapper.updateById(user);
+        return toVO(user);
+    }
+
+    @Override
+    public AppUserDetailVO updateAvatar(Long userId, MultipartFile file) {
+        AppUser user = requireUser(userId);
+        String oldAvatar = user.getAvatar();
+        String avatarUrl = mediaStorageService.saveAvatar(userId, file);
+        user.setAvatar(avatarUrl);
+        user.setUpdateTime(LocalDateTime.now());
+        appUserMapper.updateById(user);
+        if (oldAvatar != null && !oldAvatar.equals(avatarUrl)) {
+            mediaStorageService.deleteAvatarIfOwned(oldAvatar);
+        }
         return toVO(user);
     }
 

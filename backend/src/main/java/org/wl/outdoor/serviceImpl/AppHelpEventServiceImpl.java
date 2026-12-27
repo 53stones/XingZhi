@@ -84,7 +84,7 @@ public class AppHelpEventServiceImpl implements AppHelpEventService {
         long size = (dto == null || dto.getSize() == null) ? 10L : dto.getSize().longValue();
         LambdaQueryWrapper<HelpEvent> wrapper = new LambdaQueryWrapper<HelpEvent>()
                 .ne(HelpEvent::getRequesterId, userId)
-                .in(HelpEvent::getStatus, 1, 2);
+                .eq(HelpEvent::getStatus, 0);
 
         if (dto != null && dto.getLatitude() != null && dto.getLongitude() != null) {
             BigDecimal latitude = dto.getLatitude();
@@ -103,7 +103,20 @@ public class AppHelpEventServiceImpl implements AppHelpEventService {
                 wrapper.orderByDesc(HelpEvent::getCreateTime)
         );
         List<HelpEventVO> records = result.getRecords().stream()
-                .map(event -> toVO(helpEventService.detail(event.getId())))
+                .map(event -> {
+                    HelpEventVO vo = toVO(helpEventService.detail(event.getId()));
+                    if (dto != null && dto.getLatitude() != null && dto.getLongitude() != null
+                            && vo.getLatitude() != null && vo.getLongitude() != null) {
+                        double km = distanceKm(
+                                dto.getLatitude().doubleValue(),
+                                dto.getLongitude().doubleValue(),
+                                vo.getLatitude().doubleValue(),
+                                vo.getLongitude().doubleValue()
+                        );
+                        vo.setDistanceKm(Math.round(km * 100) / 100.0);
+                    }
+                    return vo;
+                })
                 .toList();
         return new PageResult<>(result.getTotal(), records);
     }
@@ -144,11 +157,13 @@ public class AppHelpEventServiceImpl implements AppHelpEventService {
         vo.setHelpMode(detail.getHelpMode());
         vo.setHelpModeName(detail.getHelpModeName());
         vo.setHelpType(detail.getHelpType());
+        vo.setDescription(detail.getDescription());
         vo.setEmergencyLevel(detail.getEmergencyLevel());
         vo.setEmergencyLevelName(detail.getEmergencyLevelName());
         vo.setNotifyColor(detail.getNotifyColor());
         vo.setRequesterId(detail.getRequesterId());
         vo.setRequesterName(detail.getRequesterName());
+        vo.setRequesterAvatar(detail.getRequesterAvatar());
         vo.setResponderId(detail.getResponderId());
         vo.setResponderName(detail.getResponderName());
         vo.setStatus(detail.getStatus());
@@ -157,6 +172,17 @@ public class AppHelpEventServiceImpl implements AppHelpEventService {
         vo.setLongitude(detail.getLongitude());
         vo.setCreateTime(detail.getCreateTime());
         return vo;
+    }
+
+    private static double distanceKm(double lat1, double lon1, double lat2, double lon2) {
+        double radiansPerDegree = Math.PI / 180;
+        double dLat = (lat2 - lat1) * radiansPerDegree;
+        double dLon = (lon2 - lon1) * radiansPerDegree;
+        double a = Math.sin(dLat / 2) * Math.sin(dLat / 2)
+                + Math.cos(lat1 * radiansPerDegree) * Math.cos(lat2 * radiansPerDegree)
+                * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+        double c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        return 6371 * c;
     }
 
     private void createNotifyRecords(Long requesterId, HelpEvent event) {

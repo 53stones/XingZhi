@@ -141,6 +141,7 @@ public class HelpEventServiceImpl implements HelpEventService {
         if (requester != null) {
             vo.setRequesterName(requester.getNickname());
             vo.setRequesterPhone(requester.getPhone());
+            vo.setRequesterAvatar(requester.getAvatar());
         }
 
         vo.setResponderId(event.getResponderId());
@@ -222,8 +223,8 @@ public class HelpEventServiceImpl implements HelpEventService {
 
         return switch (status) {
             case 0 -> "待响应";
-            case 1 -> "未响应";
-            case 2 -> "已响应";
+            case 1 -> "已响应";
+            case 2 -> "进行中";
             case 3 -> "已完成";
             case 4 -> "已取消";
             default -> "未知";

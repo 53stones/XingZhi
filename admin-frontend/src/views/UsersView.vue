@@ -1,7 +1,7 @@
 <template>
   <DataTable
     title="用户管理"
-    subtitle="查看 App 用户状态并进行启用/禁用"
+    subtitle=""
     :columns="columns"
     :rows="rows"
     :total="total"

@@ -6,6 +6,10 @@ spring:
     url: jdbc:mysql://localhost:3306/outdoor_help?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false
     username: xxx #填入账号
     password: xxx #填入密码
+  servlet:
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 100MB
 server:
   port: 8080
 mybatis-plus:
@@ -16,9 +20,59 @@ mybatis-plus:
     db-config:
       id-type: auto
 agent:
-  dify:
+  # 直连大模型（OpenAI 兼容的 /chat/completions 接口），优先级高于 Dify
+  llm:
     enabled: true
-    api-url: #填入url
-    file-upload-url: #填入url
-    api-key: #填入key
+    api-url: https://api.deepseek.com/chat/completions   # DeepSeek 官方接口（OpenAI 兼容）
+    api-key: ""                                          # 填入 DeepSeek 的 API Key（platform.deepseek.com）
+    model: deepseek-flash                                # deepseek-flash（多模态）/ deepseek-v4-pro（更贵、无视觉）
+    vision-model: deepseek-flash                         # deepseek-flash 支持图片；不需要识图可留空
+    thinking: disabled                                   # disabled=关闭思考，回复更快更省；留空则用官方默认
+    temperature: 0.3
+    max-tokens: 800
+    timeout-seconds: 90
+    # 若继续用硅基流动做对话，可改为：
+    #   api-url: https://api.siliconflow.cn/v1/chat/completions
+    #   api-key: "${knowledge.embedding.api-key:}"
+    #   model: deepseek-ai/DeepSeek-V4.1-Flash
+  # Dify 为可选的兜底通道：仅当大模型未启用或调用失败时才尝试
+  dify:
+    enabled: false
+    api-url: #填入url（可选）
+    file-upload-url: #填入url（可选）
+    api-key: #填入key（可选）
     user-prefix: xingzhi-user-
+
+knowledge:
+  enabled: true
+  upload-dir: uploads/knowledge
+  milvus:
+    uri: http://localhost:19530
+    token: ""                    # 本地 standalone 留空；Zilliz Cloud 填 API Key
+    collection: outdoor_knowledge
+    dimension: 1024              # 与 embedding 模型输出维度一致
+  embedding:
+    # DeepSeek 没有 embedding 接口，知识库向量化单独配置；模型输出维度需与 milvus.dimension 一致（1024）
+    api-url: https://api.siliconflow.cn/v1/embeddings
+    api-key: ""                  # 填入 embedding 服务的 key（可与对话大模型的 key 不同）
+    model: BAAI/bge-m3
+    batch-size: 16
+  # 图片型 PDF / 图片文件 OCR（硅基流动 PaddleOCR-VL 免费模型，OpenAI 兼容多模态接口）
+  ocr:
+    enabled: true
+    api-url: https://api.siliconflow.cn/v1/chat/completions
+    api-key: ""                  # 留空则复用 embedding 的 api-key（同为硅基流动时可直接复用）
+    model: PaddlePaddle/PaddleOCR-VL-1.5
+    dpi: 150                     # 扫描页渲染分辨率，150 足够 OCR 且速度较快
+    max-pages: 30                # 单个扫描版 PDF 最多 OCR 的页数，超出部分跳过
+    min-text-chars-per-page: 30  # 文字层少于此字符数的页才走 OCR
+    timeout-seconds: 120
+  chunk:
+    size: 400
+    overlap: 80
+  retrieval:
+    top-k: 5
+    candidate-k: 20
+    ranker: rrf
+    dense-weight: 0.6
+    sparse-weight: 0.4

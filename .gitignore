@@ -91,6 +91,14 @@ DerivedData/
 web/.dart_tool/
 
 # =========================
+# Node / frontend
+# =========================
+node_modules/
+admin-frontend/dist/
+.vite/
+npm-debug.log*
+
+# =========================
 # Temporary files
 # =========================
 *.tmp

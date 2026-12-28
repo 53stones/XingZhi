@@ -9,7 +9,7 @@
     <div class="panel-head">
       <div>
         <h2>求助状态分布</h2>
-        <p>用于快速判断当前平台压力与响应质量</p>
+        <p></p>
       </div>
       <button @click="load">刷新</button>
     </div>

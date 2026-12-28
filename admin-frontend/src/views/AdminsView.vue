@@ -1,7 +1,7 @@
 <template>
   <DataTable
     title="管理员"
-    subtitle="仅超级管理员可管理后台账号"
+    subtitle=""
     :columns="columns"
     :rows="rows"
     :total="total"

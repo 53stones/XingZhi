@@ -1,7 +1,7 @@
 <template>
   <DataTable
     title="响应记录"
-    subtitle="查看互助响应人、距离与处理状态"
+    subtitle=""
     :columns="columns"
     :rows="rows"
     :total="total"

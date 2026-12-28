@@ -41,6 +41,8 @@ public class HelpEventDetailVO {
 
     private String requesterPhone;
 
+    private String requesterAvatar;
+
     private Long responderId;
 
     private String responderName;

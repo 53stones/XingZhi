@@ -1,7 +1,7 @@
 <template>
   <DataTable
     title="求助事件"
-    subtitle="查看一键求助、自定义求助和 AI 协助求助记录"
+    subtitle=""
     :columns="columns"
     :rows="rows"
     :total="total"
